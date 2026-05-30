@@ -1,0 +1,317 @@
+[
+  {
+    "sourceId": "contact-row-2",
+    "name": "中厚工程",
+    "workItem": "安全支撐及鋼軌樁工程",
+    "kind": "支撐觀測",
+    "contactPerson": "傅文雄",
+    "phone": "0931-131313",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-3",
+    "name": "友順工程",
+    "workItem": "混凝土壓送及整體粉光",
+    "kind": "混凝土",
+    "contactPerson": "李國榮",
+    "phone": "0928-205295",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-4",
+    "name": "新日昇土木",
+    "workItem": "鋼筋綁紮及續接器工程",
+    "kind": "鋼筋",
+    "contactPerson": "曾國維",
+    "phone": "0930-733551",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-5",
+    "name": "清敍企業",
+    "workItem": "模板組立工程",
+    "kind": "模板",
+    "contactPerson": "曾國維",
+    "phone": "0930-733551",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-6",
+    "name": "達陽工程",
+    "workItem": "土方工程",
+    "kind": "土方開挖",
+    "contactPerson": "鄭三元",
+    "phone": "0936-873888",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-7",
+    "name": "宗霖企業",
+    "workItem": "點工",
+    "kind": "假設臨設",
+    "contactPerson": "陳玉蘭",
+    "phone": "0975-009018",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-8",
+    "name": "宥田企業",
+    "workItem": "點工",
+    "kind": "假設臨設",
+    "contactPerson": "陳有縈",
+    "phone": "0978-521020",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-9",
+    "name": "李泳邑",
+    "workItem": "跑照",
+    "kind": "設計規費",
+    "contactPerson": "李泳邑",
+    "phone": "0937-536531",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-10",
+    "name": "竹將鑿井工程",
+    "workItem": "點井工程",
+    "kind": "支撐觀測",
+    "contactPerson": "傅哲廉",
+    "phone": "0936-833385",
+    "note": "國隆/新欣"
+  },
+  {
+    "sourceId": "contact-row-11",
+    "name": "通傑工程",
+    "workItem": "安全觀測系統",
+    "kind": "支撐觀測",
+    "contactPerson": "陳正雄",
+    "phone": "0988-651555",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-12",
+    "name": "造籬有限",
+    "workItem": "圍籬工程",
+    "kind": "假設臨設",
+    "contactPerson": "周麗玉",
+    "phone": "0926-810867",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-13",
+    "name": "崇友實業",
+    "workItem": "電梯設備",
+    "kind": "電梯",
+    "contactPerson": "林鴻鵬",
+    "phone": "03-5235800",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-14",
+    "name": "業豐環保",
+    "workItem": "一般垃圾清運",
+    "kind": "清潔清運",
+    "contactPerson": "黃俊雄",
+    "phone": "03-5383952",
+    "note": "新欣 / (1週清運2次,1次收1桶)固定星期二及星期五"
+  },
+  {
+    "sourceId": "contact-row-15",
+    "name": "鍵蒼企業",
+    "workItem": "混凝材料",
+    "kind": "混凝土",
+    "contactPerson": "林瑞堂",
+    "phone": "0915-225531",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-16",
+    "name": "宜聯鋼鐵",
+    "workItem": "鋼筋材料",
+    "kind": "鋼筋",
+    "contactPerson": "黃官文",
+    "phone": "0986-056758",
+    "note": "新欣 / 業務協理"
+  },
+  {
+    "sourceId": "contact-row-17",
+    "name": "雋維國際",
+    "workItem": "衛浴設備",
+    "kind": "廚具衛浴",
+    "contactPerson": "李慧敏",
+    "phone": "03-5457258",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-18",
+    "name": "元華啟企業",
+    "workItem": "逕流廢水申報",
+    "kind": "設計規費",
+    "contactPerson": "廖元亨",
+    "phone": "0988-189823",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-19",
+    "name": "晨瑋興業",
+    "workItem": "流動廁所",
+    "kind": "假設臨設",
+    "contactPerson": "廖禹晴",
+    "phone": "0975-762908",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-20",
+    "name": "鴻陽環保",
+    "workItem": "營建廢棄物清運",
+    "kind": "清潔清運",
+    "contactPerson": "徐榮聲",
+    "phone": "0917-075182",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-21",
+    "name": "藝鑫工程",
+    "workItem": "資材室照明及工區電源配置",
+    "kind": "假設臨設",
+    "contactPerson": "王春菊",
+    "phone": "03-5565591",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-22",
+    "name": "通友科技",
+    "workItem": "影印機租賃",
+    "kind": "租賃設備",
+    "contactPerson": "陳柏融",
+    "phone": "03-5160158",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-23",
+    "name": "頭份混凝土",
+    "workItem": "CLSM混凝土材料",
+    "kind": "混凝土",
+    "contactPerson": "張育哲",
+    "phone": "0911-663355",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-24",
+    "name": "名群工程",
+    "workItem": "機電工程",
+    "kind": "機電",
+    "contactPerson": "鄭玉山",
+    "phone": "0989-241020",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-25",
+    "name": "環東企業",
+    "workItem": "鋼筋材料",
+    "kind": "鋼筋",
+    "contactPerson": "潘玉環",
+    "phone": "0932-178050",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-26",
+    "name": "豐邑工程行",
+    "workItem": "地下室外牆防水工程",
+    "kind": "防水",
+    "contactPerson": "呂瑩億",
+    "phone": "0955-943262",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-27",
+    "name": "森遠實業有限公司",
+    "workItem": "場鑄式污水處理設備",
+    "kind": "場鑄式污水處理設備",
+    "contactPerson": "吳偉旭",
+    "phone": "0937-273426",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-28",
+    "name": "大雅廚房器具有限公司",
+    "workItem": "廚具設備及安裝工程",
+    "kind": "廚具衛浴",
+    "contactPerson": "楊晴閔",
+    "phone": "0976-627579",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-29",
+    "name": "洋森企業社",
+    "workItem": "五金材料",
+    "kind": "材料商",
+    "contactPerson": "劉義豪",
+    "phone": "0939-130889 / 03-5982789",
+    "note": "新欣 / 原明森企業社，114/8月更名"
+  },
+  {
+    "sourceId": "contact-row-31",
+    "name": "天盛勞安有限公司",
+    "workItem": "勞安工程",
+    "kind": "假設臨設",
+    "contactPerson": "周碩威",
+    "phone": "0972-921197",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-32",
+    "name": "友順工程有限公司",
+    "workItem": "壓樑打除工程",
+    "kind": "壓樑打除工程",
+    "contactPerson": "李國榮",
+    "phone": "0928-205295",
+    "note": "國隆"
+  },
+  {
+    "sourceId": "contact-row-33",
+    "name": "永發實業社",
+    "workItem": "發電機",
+    "kind": "假設臨設",
+    "contactPerson": "游先生",
+    "phone": "0911-293106 / 03-5836543",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-35",
+    "name": "圖馬克",
+    "workItem": "施工電梯",
+    "kind": "假設臨設",
+    "contactPerson": "蔡先生",
+    "phone": "0985-356030",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-36",
+    "name": "成麟建材",
+    "workItem": "建材",
+    "kind": "材料商",
+    "contactPerson": "賴先生",
+    "phone": "0917-814688",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-37",
+    "name": "凱暉有限公司",
+    "workItem": "砂石",
+    "kind": "材料商",
+    "contactPerson": "羅先生",
+    "phone": "0903-522559",
+    "note": "新欣"
+  },
+  {
+    "sourceId": "contact-row-38",
+    "name": "宇荃工程行",
+    "workItem": "泥作",
+    "kind": "泥作",
+    "contactPerson": "鄭先生",
+    "phone": "0378-157329",
+    "note": "新欣"
+  }
+]

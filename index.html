@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>工程案掛帳系統</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="主選單">
+        <div class="brand">
+          <div class="brand-mark">工</div>
+          <div>
+            <strong>工程案掛帳系統</strong>
+            <span>建設公司・營造廠</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-section="dashboard">待辦總覽</button>
+          <button class="nav-item" data-section="entries">請款掛帳</button>
+          <button class="nav-item" data-section="projects">工程專案</button>
+          <button class="nav-item" data-section="procurement">採發預算</button>
+          <button class="nav-item" data-section="contracts">廠商合約</button>
+          <button class="nav-item" data-section="vendors">廠商名冊</button>
+          <button class="nav-item" data-section="vendor-editor">新增廠商</button>
+          <button class="nav-item" data-section="reports">報表</button>
+        </nav>
+
+        <div class="sidebar-note">
+          <span>本機儲存</span>
+          <strong id="entry-count">0 筆掛帳</strong>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">工程請款與成本管理</p>
+            <h1>用工程、廠商、合約與日報追蹤每筆請款</h1>
+          </div>
+          <div class="topbar-actions">
+            <label class="role-picker">
+              帳號
+              <select id="account-select"></select>
+            </label>
+            <label class="role-picker">
+              目前角色
+              <select id="role-select">
+                <option value="site">現場人員</option>
+                <option value="procurement">採發</option>
+                <option value="vendor">廠商</option>
+                <option value="finance">會計／財務</option>
+                <option value="director">主任</option>
+                <option value="manager">主管</option>
+              </select>
+            </label>
+            <span class="sync-status" id="cloud-sync-status">本機資料</span>
+            <button class="ghost-button" id="setup-cloud-sync" type="button">雲端設定</button>
+            <button class="ghost-button" id="pull-cloud-sync" type="button">下載雲端</button>
+            <button class="ghost-button" id="push-cloud-sync" type="button">上傳雲端</button>
+            <button class="ghost-button" id="export-json">匯出資料</button>
+            <button class="primary-button" data-open-entry>新增掛帳</button>
+          </div>
+        </header>
+
+        <div class="project-scope-banner" id="project-scope-banner" hidden>
+          <div>
+            <span>目前查看專案</span>
+            <strong id="project-scope-name"></strong>
+          </div>
+          <button class="text-button" id="clear-project-scope" type="button">回工程清單</button>
+        </div>
+
+        <section class="section active" id="dashboard">
+          <div class="summary-grid">
+            <article class="metric">
+              <span>本月新增掛帳</span>
+              <strong id="month-booked">$0</strong>
+            </article>
+            <article class="metric">
+              <span>本月沖帳</span>
+              <strong id="month-cleared">$0</strong>
+            </article>
+            <article class="metric">
+              <span>未結掛帳</span>
+              <strong id="open-total">$0</strong>
+            </article>
+            <article class="metric">
+              <span>逾期掛帳</span>
+              <strong id="overdue-total">$0</strong>
+            </article>
+          </div>
+
+          <div class="dashboard-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <h2>工程未結排行</h2>
+                <select id="project-filter" aria-label="篩選工程"></select>
+              </div>
+              <div class="bars" id="project-bars"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>近期掛帳</h2>
+                <button class="text-button" data-open-entry>快速新增</button>
+              </div>
+              <div class="activity-list" id="recent-entries"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>待處理請款</h2>
+              </div>
+              <div class="activity-list" id="work-queue"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>我的待辦事項</h2>
+              </div>
+              <div class="activity-list" id="role-task-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>目前角色權限</h2>
+              </div>
+              <div class="summary-list" id="role-permissions"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>帳號與專案分工</h2>
+              </div>
+              <form class="form-grid" id="account-form">
+                <label>
+                  帳號名稱
+                  <input name="name" required placeholder="例如：王主任、採發小陳、會計林小姐" />
+                </label>
+                <label>
+                  權限角色
+                  <select name="role">
+                    <option value="site">現場人員</option>
+                    <option value="procurement">採發</option>
+                    <option value="vendor">廠商</option>
+                    <option value="finance">會計／財務</option>
+                    <option value="director">主任</option>
+                    <option value="manager">主管</option>
+                  </select>
+                </label>
+                <button class="primary-button" type="submit">新增帳號</button>
+              </form>
+              <form class="form-grid" id="assignment-form">
+                <label>
+                  指派帳號
+                  <select name="accountId" required></select>
+                </label>
+                <label>
+                  負責工程
+                  <select name="projectId" required></select>
+                </label>
+                <label>
+                  負責內容
+                  <input name="responsibility" placeholder="例如：採發比價、現場日報、會計計價、主任核算" />
+                </label>
+                <button class="primary-button" type="submit">指派工程</button>
+              </form>
+              <div class="summary-list" id="account-assignment-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="section" id="entries">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>掛帳明細</h2>
+              <div class="toolbar">
+                <input id="search-entry" type="search" placeholder="搜尋工程、廠商、摘要" />
+                <select id="type-filter" aria-label="掛帳類型">
+                  <option value="all">全部</option>
+                  <option value="payable">應付掛帳</option>
+                  <option value="receivable">應收掛帳</option>
+                </select>
+                <button class="primary-button" data-open-entry>新增</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>日期</th>
+                    <th>工程 / 廠商</th>
+                    <th>期別 / 項目</th>
+                    <th>數量單價</th>
+                    <th>本次金額</th>
+                    <th>稅費扣款</th>
+                    <th>未結 / 到期</th>
+                    <th>請款流程</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="entry-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="projects">
+          <div class="split-layout">
+            <form class="panel form-grid" id="project-form">
+              <div class="panel-header">
+                <h2>新增工程</h2>
+              </div>
+              <label>
+                工程名稱
+                <input name="name" required placeholder="例如：青埔住宅新建工程" />
+              </label>
+              <label>
+                業主
+                <input name="owner" required placeholder="例如：大城建設" />
+              </label>
+              <label>
+                預估／合約金額
+                <input name="contract" type="number" min="0" step="1" placeholder="可留空，日後再補" />
+              </label>
+              <label>
+                工程坪數
+                <input name="floorArea" type="number" min="0" step="0.01" placeholder="用於計算每坪營造成本" />
+              </label>
+              <label>
+                購地成本
+                <input name="landCost" type="number" min="0" step="1" placeholder="可留空，做總開發成本用" />
+              </label>
+              <label>
+                開工日期
+                <input name="startDate" type="date" required />
+              </label>
+              <label>
+                專案狀態
+                <select name="status">
+                  <option>規劃中</option>
+                  <option selected>進行中</option>
+                  <option>已完工</option>
+                  <option>暫停</option>
+                </select>
+              </label>
+              <label>
+                行政進度
+                <select name="permitStatus">
+                  <option selected>未申請</option>
+                  <option>建照申請中</option>
+                  <option>已取得建照</option>
+                  <option>使照申請中</option>
+                  <option>已取得使照</option>
+                </select>
+              </label>
+              <button class="primary-button" type="submit">建立工程</button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>工程清單</h2>
+              </div>
+              <div class="card-list" id="project-list"></div>
+            </section>
+          </div>
+
+          <section class="panel project-detail-panel" id="project-detail-panel" hidden>
+            <div class="panel-header">
+              <div>
+                <h2 id="project-detail-title">專案內部資料</h2>
+                <p id="project-detail-subtitle"></p>
+              </div>
+              <button class="text-button" id="close-project-detail" type="button">回工程清單</button>
+            </div>
+            <div class="summary-grid" id="project-detail-summary"></div>
+            <div class="report-grid" id="project-detail-content"></div>
+          </section>
+
+          <div class="contract-layout">
+            <form class="panel form-grid" id="budget-item-form">
+              <div class="panel-header">
+                <h2>新增工程施作項目</h2>
+              </div>
+              <label>
+                工程
+                <select name="projectId" required></select>
+              </label>
+              <label>
+                施作內容
+                <input name="workItem" required placeholder="例如：土方開挖、鋼筋綁紮、模板工程" />
+              </label>
+              <label>
+                預計數量
+                <input name="plannedQuantity" type="number" min="0" step="0.01" placeholder="可留空" />
+              </label>
+              <label>
+                單位
+                <input name="unit" placeholder="例如：式、噸、m2、m3" />
+              </label>
+              <label>
+                預計單價
+                <input name="plannedUnitPrice" type="number" min="0" step="1" value="0" />
+              </label>
+              <label>
+                預計成本
+                <input name="plannedCost" type="number" min="0" step="1" placeholder="可留空，日後再補" />
+              </label>
+              <button class="primary-button" type="submit">建立項目</button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>工程施作內容與預計成本</h2>
+              </div>
+              <div class="card-list" id="budget-item-list"></div>
+            </section>
+          </div>
+
+          <div class="contract-layout">
+            <form class="panel form-grid" id="meeting-form">
+              <div class="panel-header">
+                <h2>新增工程會議</h2>
+              </div>
+              <label>
+                工程
+                <select name="projectId" required></select>
+              </label>
+              <label>
+                開會時間
+                <input name="meetingAt" type="datetime-local" required />
+              </label>
+              <label>
+                會議主題
+                <input name="title" required placeholder="例如：地下室開挖前協調會、採發比價確認" />
+              </label>
+              <label>
+                參與人員
+                <input name="attendees" placeholder="例如：主任、採發、模板廠商、鋼筋廠商" />
+              </label>
+              <label>
+                會議內容
+                <textarea name="content" rows="4" placeholder="記錄決議、變更、廠商回覆、需協調事項"></textarea>
+              </label>
+              <label>
+                待辦事項
+                <textarea name="todo" rows="3" placeholder="例如：採發 5/30 前提供比價單；主任確認進場時間"></textarea>
+              </label>
+              <button class="primary-button" type="submit">建立會議紀錄</button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>各工程會議紀錄</h2>
+              </div>
+              <div class="card-list" id="project-meeting-list"></div>
+            </section>
+          </div>
+
+          <div class="report-grid">
+            <form class="panel form-grid" id="daily-report-form">
+              <div class="panel-header">
+                <h2>新增工程日報</h2>
+              </div>
+              <label>
+                工程
+                <select name="projectId" required></select>
+              </label>
+              <label>
+                日期
+                <input name="date" type="date" required />
+              </label>
+              <label>
+                天氣
+                <input name="weather" placeholder="例如：晴、雨、午後雷陣雨" />
+              </label>
+              <label>
+                工班與人數
+                <textarea name="crewText" rows="4" placeholder="每行一筆，例如：模板班 8人&#10;鋼筋班 12人&#10;水電班 3人"></textarea>
+              </label>
+              <label>
+                今日施作內容
+                <textarea name="workSummary" rows="4" placeholder="記錄今日完成項目、位置、數量"></textarea>
+              </label>
+              <label>
+                今日問題
+                <textarea name="todayIssues" rows="3" placeholder="今日發現或已處理問題"></textarea>
+              </label>
+              <label>
+                未處理問題
+                <textarea name="openIssues" rows="3" placeholder="需追蹤、待廠商/主任/主管處理的事項"></textarea>
+              </label>
+              <label>
+                現場照片
+                <input name="photos" type="file" accept="image/*" multiple />
+              </label>
+              <button class="primary-button" type="submit">建立日報</button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>各工程日報</h2>
+              </div>
+              <div class="card-list" id="project-daily-report-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>工程進度表</h2>
+              </div>
+              <div class="card-list" id="project-progress-list"></div>
+            </section>
+          </div>
+
+          <div class="contract-layout">
+            <form class="panel form-grid" id="contract-form">
+              <div class="panel-header">
+                <h2>新增工程廠商合約</h2>
+              </div>
+              <label>
+                工程
+                <select name="projectId" required></select>
+              </label>
+              <label>
+                廠商
+                <select name="vendorId" required></select>
+              </label>
+              <label>
+                合約項目
+                <input name="workItem" required placeholder="例如：鋼筋綁紮、模板工程" />
+              </label>
+              <label>
+                合約總價
+                <input name="contractAmount" type="number" min="0" step="1" placeholder="用來計算每次請款比例，可日後再補" />
+              </label>
+              <label>
+                計價方式/備註
+                <input name="pricingNote" placeholder="例如：實作實算、單價合約、一式合約、待議價" />
+              </label>
+              <label>
+                保固到期日
+                <input name="warrantyUntil" type="date" />
+              </label>
+              <label>
+                保固內容
+                <input name="warrantyNote" placeholder="例如：防水保固 5 年、設備保固 1 年、無保固" />
+              </label>
+              <label>
+                制式合約檔案
+                <input name="contractFile" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+              </label>
+              <button class="primary-button" type="submit">建立合約</button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>工程 × 廠商合約總覽</h2>
+              </div>
+              <div class="card-list" id="project-contract-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="section" id="contracts">
+          <div class="contract-layout">
+            <form class="panel form-grid" id="contract-item-form">
+              <div class="panel-header">
+                <h2>新增廠商配合項目</h2>
+              </div>
+              <label class="full-width">
+                搜尋配合項目/廠商
+                <input name="vendorItemSearch" placeholder="例如：泥作、模板、鋼筋、混凝土" />
+              </label>
+              <div class="full-width suggestion-list" id="vendor-item-search-results"></div>
+              <label>
+                廠商
+                <select name="vendorId" required></select>
+              </label>
+              <label>
+                套用廠商常用品項
+                <select name="savedVendorItemId"></select>
+              </label>
+              <label>
+                工程廠商合約
+                <select name="contractId" required></select>
+              </label>
+              <label>
+                配合品項/工作項目
+                <input name="workItem" required placeholder="例如：一樓柱牆模板、地下室鋼筋綁紮" />
+              </label>
+              <label>
+                數量
+                <input name="quantity" type="number" min="0" step="0.01" value="0" />
+              </label>
+              <label>
+                單位
+                <input name="unit" placeholder="例如：式、噸、m2、m3" />
+              </label>
+              <label>
+                單價
+                <input name="unitPrice" type="number" min="0" step="1" value="0" />
+              </label>
+              <label>
+                項目金額
+                <input name="amount" type="number" min="0" step="1" value="0" />
+              </label>
+              <label>
+                占合約總價（%）
+                <input name="progressRate" type="number" min="0" step="0.01" value="0" readonly />
+              </label>
+              <label class="checkbox-label">
+                <input name="saveVendorItem" type="checkbox" value="true" checked />
+                存入此廠商常用品項，之後可重複使用
+              </label>
+              <button class="primary-button" type="submit">建立項目</button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>廠商多品項合約明細</h2>
+              </div>
+              <div class="card-list" id="contract-item-list"></div>
+            </section>
+          </div>
+
+          <div class="report-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h2>不同工程的廠商合約</h2>
+              </div>
+              <div class="card-list" id="contract-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>個別廠商合約統整</h2>
+              </div>
+              <div class="card-list" id="vendor-contract-summary"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="section" id="procurement">
+          <div class="split-layout">
+            <form class="panel form-grid" id="procurement-form">
+              <div class="panel-header">
+                <h2>新增採發需求</h2>
+              </div>
+              <label>
+                工程
+                <select name="projectId" required></select>
+              </label>
+              <label>
+                採發類型
+                <select name="kind">
+                  <option>材料採購</option>
+                  <option>工程發包</option>
+                  <option>機具租賃</option>
+                  <option>勞務</option>
+                  <option>其他</option>
+                </select>
+              </label>
+              <label>
+                需求項目
+                <input name="itemName" required placeholder="例如：鋼筋 SD420、模板工程、吊車" />
+              </label>
+              <label>
+                數量
+                <input name="quantity" type="number" min="0" step="0.01" value="0" />
+              </label>
+              <label>
+                單位
+                <input name="unit" placeholder="例如：噸、m2、式、台班" />
+              </label>
+              <label>
+                預估單價
+                <input name="unitPrice" type="number" min="0" step="1" value="0" />
+              </label>
+              <label>
+                預估金額
+                <input name="amount" type="number" min="0" step="1" value="0" />
+              </label>
+              <label>
+                預計需求時間
+                <input name="neededDate" type="date" required />
+              </label>
+              <label>
+                預計進場/施作時間
+                <input name="workDate" type="date" />
+              </label>
+              <label>
+                建議廠商
+                <select name="vendorId"></select>
+              </label>
+              <label>
+                比價紀錄
+                <textarea name="quoteSummary" rows="4" placeholder="例如：A廠 120萬、B廠 115萬、C廠 118萬，含稅/未稅與付款條件請註明"></textarea>
+              </label>
+              <label>
+                採發建議
+                <textarea name="purchaseRecommendation" rows="3" placeholder="例如：建議採 B 廠，價格較低且可配合進場時間"></textarea>
+              </label>
+              <label>
+                狀態
+                <select name="status">
+                  <option>待採發</option>
+                  <option>比價中</option>
+                  <option>待主任確認廠商</option>
+                  <option>採發議價中</option>
+                  <option>待主管確認</option>
+                  <option>準備合約</option>
+                  <option>待主任排進場</option>
+                  <option>進場施作中</option>
+                  <option>主任核算數量</option>
+                  <option>待會計計價</option>
+                  <option>已轉請款</option>
+                  <option>取消</option>
+                </select>
+              </label>
+              <label>
+                主任核算數量
+                <input name="measuredQuantity" type="number" min="0" step="0.01" placeholder="施作後由主任填寫" />
+              </label>
+              <label>
+                核算單位
+                <input name="measuredUnit" placeholder="例如：式、噸、m2、m3" />
+              </label>
+              <label>
+                會計計價備註
+                <textarea name="accountingNote" rows="3" placeholder="例如：依主任核算數量與合約單價計價，準備請款/付款"></textarea>
+              </label>
+              <label>
+                備註
+                <textarea name="note" rows="3" placeholder="例如：需配合地下室施工前進場"></textarea>
+              </label>
+              <button class="primary-button" type="submit">建立採發需求</button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h2>工程採發需求與預計時間</h2>
+              </div>
+              <div class="card-list" id="procurement-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="section" id="vendors">
+          <section class="panel">
+            <div class="panel-header">
+              <h2>廠商名冊</h2>
+              <button class="primary-button" id="open-vendor-editor" type="button">新增廠商</button>
+            </div>
+            <div class="card-list" id="vendor-list"></div>
+          </section>
+        </section>
+
+        <section class="section" id="vendor-editor">
+          <div class="single-form-page">
+            <form class="panel form-grid" id="vendor-form">
+              <div class="panel-header">
+                <h2>新增廠商</h2>
+              </div>
+              <label>
+                名稱
+                <input name="name" required placeholder="例如：永信鋼筋工程行" />
+              </label>
+              <label>
+                統一編號
+                <input name="taxId" placeholder="8 碼統編" maxlength="8" />
+              </label>
+              <label>
+                類別
+                <select name="kind">
+                  <option>承包商</option>
+                  <option>材料商</option>
+                  <option>機具租賃</option>
+                  <option>業主</option>
+                  <option>其他</option>
+                </select>
+              </label>
+              <label>
+                聯絡人
+                <input name="contact" placeholder="姓名／電話" />
+              </label>
+              <label>
+                配合狀態
+                <select name="isPreferred">
+                  <option value="false">一般廠商</option>
+                  <option value="true">主任標記好配合</option>
+                </select>
+              </label>
+              <label>
+                公司推薦
+                <select name="isRecommended">
+                  <option value="false">不特別標示</option>
+                  <option value="true">推薦給公司使用</option>
+                </select>
+              </label>
+              <label>
+                主任備註
+                <textarea name="directorNote" rows="3" placeholder="例如：配合度高、估驗資料完整、趕工可支援"></textarea>
+              </label>
+              <button class="primary-button" type="submit">加入名冊</button>
+            </form>
+
+            <form class="panel form-grid" id="vendor-item-bulk-form">
+              <div class="panel-header">
+                <h2>批次新增常用品項</h2>
+              </div>
+              <label>
+                廠商
+                <select name="vendorId" required></select>
+              </label>
+              <label>
+                多筆品項
+                <textarea name="itemsText" rows="8" placeholder="每行一筆：品項名稱, 類別, 單位, 參考單價&#10;例如：泥作粉光, 泥作, m2, 850&#10;例如：防水工程, 防水, m2, 1200"></textarea>
+              </label>
+              <button class="primary-button" type="submit">新增常用品項</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="section" id="reports">
+          <div class="report-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h2>科目彙總</h2>
+              </div>
+              <div class="summary-list" id="category-report"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <h2>掛帳狀態</h2>
+              </div>
+              <div class="summary-list" id="status-report"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="entry-dialog">
+      <form method="dialog" class="entry-form" id="entry-form">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">新增掛帳</p>
+            <h2>登錄工程案掛帳</h2>
+          </div>
+          <button class="icon-button" value="cancel" aria-label="關閉">×</button>
+        </div>
+
+        <div class="form-grid two-col">
+          <label>
+            日期
+            <input name="date" type="date" required />
+          </label>
+          <label>
+            類型
+            <select name="type">
+              <option value="payable">應付掛帳</option>
+              <option value="receivable">應收掛帳</option>
+            </select>
+          </label>
+          <label>
+            工程
+            <select name="projectId" required></select>
+          </label>
+          <label>
+            廠商／業主
+            <select name="vendorId" required></select>
+          </label>
+          <label>
+            科目
+            <select name="category">
+              <option>材料費</option>
+              <option>工資</option>
+              <option>外包工程</option>
+              <option>機具租賃</option>
+              <option>設計監造</option>
+              <option>業主請款</option>
+              <option>保留款</option>
+              <option>其他</option>
+            </select>
+          </label>
+          <label>
+            請款分類（會計）
+            <select name="claimCategory">
+              <option>廠商請款</option>
+              <option>業主請款</option>
+              <option>保留款</option>
+              <option>追加減帳</option>
+              <option>扣款</option>
+              <option>其他</option>
+            </select>
+          </label>
+          <label>
+            發票／憑證號碼
+            <input name="invoiceNo" placeholder="可留空" />
+          </label>
+          <label>
+            請款單號
+            <input name="claimDocNo" placeholder="由財務製單時填寫" />
+          </label>
+          <label>
+            請款期別
+            <input name="claimNo" placeholder="例如：第 2 期、追加 01" />
+          </label>
+          <label>
+            工程項目
+            <input name="workItem" placeholder="例如：地下室鋼筋綁紮" />
+          </label>
+          <label>
+            本次數量
+            <input name="quantity" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label>
+            單位
+            <input name="unit" placeholder="例如：式、噸、m2、車" />
+          </label>
+          <label>
+            單價
+            <input name="unitPrice" type="number" min="0" step="1" value="0" />
+          </label>
+          <label>
+            本次出款比例（依合約總價自動計算）
+            <input name="progressRate" type="number" min="0" max="100" step="0.01" value="0" readonly />
+          </label>
+          <label>
+            未稅金額（數量 × 單價）
+            <input name="amount" type="number" min="0" step="1" required />
+          </label>
+          <label>
+            營業稅（自動 5%）
+            <input name="tax" type="number" min="0" step="1" value="0" />
+          </label>
+          <label>
+            保險費（自動 0.3%）
+            <input name="insuranceFee" type="number" min="0" step="1" value="0" />
+          </label>
+          <label>
+            清潔費率（0.1% 至 3%）
+            <input name="cleaningRate" type="number" min="0.1" max="3" step="0.1" value="1" />
+          </label>
+          <label>
+            清潔費
+            <input name="cleaningFee" type="number" min="0" step="1" value="0" />
+          </label>
+          <label>
+            已沖金額
+            <input name="cleared" type="number" min="0" step="1" value="0" />
+          </label>
+          <label>
+            狀態
+            <select name="status">
+              <option>掛帳中</option>
+              <option>部分沖帳</option>
+              <option>已結清</option>
+              <option>逾期</option>
+            </select>
+          </label>
+          <label>
+            到期日
+            <input name="dueDate" type="date" required />
+          </label>
+          <label>
+            收發票期限
+            <input name="invoiceDeadline" type="date" readonly />
+          </label>
+          <label>
+            款項確認日
+            <input name="paymentConfirmDate" type="date" readonly />
+          </label>
+          <label>
+            預計支付日
+            <input name="paymentDate" type="date" readonly />
+          </label>
+        </div>
+
+        <label>
+          摘要
+          <textarea name="note" rows="3" placeholder="例如：三樓梁柱鋼筋進場掛帳"></textarea>
+        </label>
+
+        <menu class="dialog-actions">
+          <button class="ghost-button" value="cancel">取消</button>
+          <button class="primary-button" value="default" type="submit">儲存掛帳</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
